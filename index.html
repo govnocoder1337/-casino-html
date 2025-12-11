@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>FRUIT SLOT-MACHINE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Orbitron:wght@900&display=swap');
+
+    body {
+        margin: 0;
+        height: 100vh;
+        background: radial-gradient(circle at 50% 30%, #1a0033, #000000);
+        color: #fff;
+        font-family: 'Rajdhani', sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .stars {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: transparent url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="20" cy="20" r="1" fill="white"/><circle cx="80" cy="70" r="1.5" fill="white"/><circle cx="50" cy="10" r="1" fill="white"/></svg>') repeat;
+        opacity: 0.3;
+        pointer-events: none;
+    }
+
+    h1 {
+        font-family: 'Orbitron', monospace;
+        font-size: 4rem;
+        background: linear-gradient(90deg, #ff00aa, #00ffff, #a0ff00);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow: 0 0 30px rgba(255,0,255,0.7);
+        margin: 0 0 10px 0;
+        letter-spacing: 8px;
+    }
+
+    .machine {
+        background: rgba(10, 0, 30, 0.7);
+        padding: 30px 40px;
+        border-radius: 30px;
+        backdrop-filter: blur(15px);
+        border: 2px solid rgba(150, 0, 255, 0.5);
+        box-shadow: 
+            0 0 50px rgba(138, 43, 226, 0.6),
+            inset 0 0 30px rgba(255, 0, 255, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .machine::before {
+        content: '';
+        position: absolute;
+        top: -50%; left: -50%;
+        width: 200%; height: 200%;
+        background: conic-gradient(from 0deg, transparent, #ff00aa, #00ffff, transparent);
+        animation: rotate 20s linear infinite;
+        opacity: 0.1;
+    }
+
+    #reels {
+        display: grid;
+        grid-template-columns: repeat(3, 120px);
+        grid-template-rows: repeat(3, 120px);
+        gap: 15px;
+        background: rgba(0, 0, 0, 0.6);
+        padding: 25px;
+        border-radius: 20px;
+        border: 2px solid #8a2be2;
+        box-shadow: inset 0 0 40px rgba(138, 43, 226, 0.4);
+        margin: 20px 0;
+    }
+
+    .cell {
+        background: linear-gradient(135deg, #1a0033, #330066);
+        border-radius: 20px;
+        font-size: 70px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 
+            0 10px 20px rgba(0,0,0,0.6),
+            inset 0 0 20px rgba(138, 43, 226, 0.3);
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cell::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: 0.6s;
+    }
+
+    .cell.spinning::after { left: 100%; }
+
+    .win {
+        animation: winPulse 0.8s infinite alternate;
+        box-shadow: 0 0 40px gold, inset 0 0 30px gold !important;
+        transform: scale(1.1);
+    }
+
+    @keyframes winPulse {
+        from { box-shadow: 0 0 40px gold, inset 0 0 30px gold; }
+        to { box-shadow: 0 0 70px #ff00ff, inset 0 0 50px #ff00ff; }
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    button {
+        margin-top: 20px;
+        padding: 18px 60px;
+        font-family: 'Orbitron', monospace;
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: 4px;
+        background: linear-gradient(45deg, #ff0080, #8000ff);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 10px 30px rgba(255, 0, 128, 0.4);
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+
+    button::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: 0.7s;
+    }
+
+    button:hover::before { left: 100%; }
+    button:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(255, 0, 128, 0.6); }
+    button:active { transform: translateY(2px); }
+
+    #balance {
+        font-size: 32px;
+        margin: 15px 0;
+        background: linear-gradient(90deg, #00ffff, #ff00aa);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        font-weight: 700;
+    }
+
+    #message {
+        height: 50px;
+        font-size: 28px;
+        font-weight: 700;
+        margin-top: 10px;
+        min-height: 50px;
+    }
+
+    .jackpot {
+        color: gold;
+        text-shadow: 0 0 20px gold;
+        animation: jackpot 1s infinite;
+    }
+
+    @keyframes jackpot { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<h1>FRUIT SLOT-MACHINE</h1>
+<div style="font-size:20px; opacity:0.8; margin-bottom:20px;">Ставка: 10 ₿</div>
+
+<div class="machine">
+    <div id="reels"></div>
+    
+    <div id="balance">БАЛАНС: 1000 ₿</div>
+    <button id="spin">SPIN TO WIN</button>
+</div>
+
+<div id="message"></div>
+
+<script>
+const symbols = ['🍇', '🍒', '🍎', '🍌', '🍓', '7️⃣'];
+const payouts = { '🍇':2, '🍒':3, '🍎':5, '🍌':8, '🍓':15, '7️⃣':100 };
+
+let balance = 1000;
+const bet = 10;
+
+const reels = document.getElementById('reels');
+const message = document.getElementById('message');
+const balanceEl = document.getElementById('balance');
+
+// Создаём 9 ячеек
+for(let i = 0; i < 9; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    reels.appendChild(cell);
+}
+const cells = document.querySelectorAll('.cell');
+
+document.getElementById('spin').addEventListener('click', spin);
+
+function spin() {
+    if (balance < bet) {
+        message.innerHTML = '<span style="color:#ff3366">НЕДОСТАТОЧНО КРЕДИТОВ!</span>';
+        return;
+    }
+
+    balance -= bet;
+    updateBalance();
+    message.textContent = '';
+    cells.forEach(c => {
+        c.classList.remove('win');
+        c.classList.add('spinning');
+    });
+
+    let ticks = 0;
+    const interval = setInterval(() => {
+        cells.forEach(cell => {
+            cell.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        });
+        ticks++;
+        if (ticks > 25 + Math.random() * 15) {
+            clearInterval(interval);
+            cells.forEach(c => c.classList.remove('spinning'));
+            finalizeSpin();
+        }
+    }, 90);
+}
+
+function finalizeSpin() {
+    const grid = [];
+    for(let i = 0; i < 9; i++) {
+        const sym = symbols[Math.floor(Math.random() * symbols.length)];
+        cells[i].textContent = sym;
+        grid.push(sym);
+    }
+
+    const win = checkWins(grid);
+    if (win > 0) {
+        balance += win;
+        updateBalance();
+        highlightWins(grid);
+        
+        if (win >= bet * payouts['7️⃣']) {
+            message.innerHTML = `<span class="jackpot">ДЖЕКПОТ!!! +${win} КРЕДИТОВ!</span>`;
+        } else {
+            message.innerHTML = `<span style="color:#00ffff">ВЫИГРЫШ! +${win}</span>`;
+        }
+    } else {
+        message.innerHTML = '<span style="color:#ff3366">Попробуй ещё раз...</span>';
+    }
+}
+
+function checkWins(grid) {
+    let total = 0;
+    // Горизонтали
+    for(let r=0; r<3; r++) {
+        const i = r*3;
+        if(grid[i]===grid[i+1] && grid[i]===grid[i+2]) total += bet * payouts[grid[i]];
+    }
+    // Вертикали
+    for(let c=0; c<3; c++) {
+        if(grid[c]===grid[c+3] && grid[c]===grid[c+6]) total += bet * payouts[grid[c]];
+    }
+    // Диагонали
+    if(grid[0]===grid[4] && grid[0]===grid[8]) total += bet * payouts[grid[0]];
+    if(grid[2]===grid[4] && grid[2]===grid[6]) total += bet * payouts[grid[2]];
+    
+    return total;
+}
+
+function highlightWins(grid) {
+    const highlight = (a,b,c) => {
+        cells[a].classList.add('win');
+        cells[b].classList.add('win');
+        cells[c].classList.add('win');
+    };
+    
+    for(let r=0; r<3; r++) {
+        const i = r*3;
+        if(grid[i]===grid[i+1] && grid[i]===grid[i+2]) highlight(i,i+1,i+2);
+    }
+    for(let c=0; c<3; c++) {
+        if(grid[c]===grid[c+3] && grid[c]===grid[c+6]) highlight(c,c+3,c+6);
+    }
+    if(grid[0]===grid[4] && grid[0]===grid[8]) highlight(0,4,8);
+    if(grid[2]===grid[4] && grid[2]===grid[6]) highlight(2,4,6);
+}
+
+function updateBalance() {
+    balanceEl.textContent = `БАЛАНС: ${balance} ₿`;
+    balanceEl.style.background = balance > 1000 ? 'linear-gradient(90deg, #00ffaa, #aaff00)' : 'linear-gradient(90deg, #00ffff, #ff00aa)';
+    balanceEl.style.webkitBackgroundClip = 'text';
+}
+</script>
+
+</body>
+</html>
